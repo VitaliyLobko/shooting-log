@@ -9697,7 +9697,6 @@ function playTab(now) {
   // Налаштування — не в нижньому меню: грає шестерня вгорі
   const link = now === 'settings' ? $('settings-btn') : document.querySelector(`.tabs a[data-tab="${now}"]`);
   if (!link) return;
-  void link.offsetWidth;
   link.classList.add('play');
   clearTimeout(tabPlay);
   tabPlay = setTimeout(() => link.classList.remove('play'), 2600);

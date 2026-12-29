@@ -147,8 +147,9 @@ export function nowSheet(ctx) {
   const slider = h('input', { type: 'range', min: D_MIN, max: D_MAX, step: D_STEP, value: dist, class: 'now-slider', 'aria-label': t('Дистанція, м') });
   // Підпис під своєю позицією: повзунок 28 px, тож центр зсуваємо так само, як браузер зсуває повзунок
   const at = (d) => { const p = ((d - D_MIN) / (D_MAX - D_MIN)) * 100; return `calc(${p}% + ${14 - 0.28 * p}px)`; };
+  const markW = `calc((100% - 28px) * ${100 / (D_MAX - D_MIN)})`;
   const marks = h('div', { class: 'now-marks' }, ...[100, 200, 300, 400, 500, 600, 700, 800].map((d) =>
-    h('button', { type: 'button', style: `left:${at(d)}`, onclick: () => setDist(d) }, String(d))));
+    h('button', { type: 'button', style: `left:${at(d)};width:${markW}`, onclick: () => setDist(d) }, String(d))));
   const stepBtn = (sign) => h('button', { type: 'button', class: 'now-step', 'aria-label': sign < 0 ? t('Ближче на {n} м', { n: D_STEP }) : t('Далі на {n} м', { n: D_STEP }),
     onclick: () => setDist(dist + sign * D_STEP) }, sign < 0 ? '−' : '+');
   const distRow = h('div', { class: 'now-range' }, stepBtn(-1), h('div', { class: 'now-range-track' }, slider, marks), stepBtn(1));
@@ -384,7 +385,9 @@ export function nowSheet(ctx) {
         m.fix && (m.fix.x || m.fix.y) ? h('div', { class: 'muted small' }, t('З поправкою на глушник')) : null,
         m.shift && typeof m.sc?.zeroSuppressor !== 'boolean'
           ? h('div', { class: 'muted small' }, t('Чи пристрілювали приціл з глушником, не вказано, тож поправку на глушник не враховано. Відповісти можна в картці таблиці DOPE.')) : null,
-        h('p', { class: `muted small now-src ${srcOpen ? 'open' : ''}`, title: t('Звідки цифри'), onclick: (e) => { srcOpen = !srcOpen; e.currentTarget.classList.toggle('open', srcOpen); } }, srcText(m, r)),
+        h('button', { type: 'button', class: `muted small now-src ${srcOpen ? 'open' : ''}`, title: t('Звідки цифри'), 'aria-expanded': String(srcOpen),
+          onclick: (e) => { srcOpen = !srcOpen; e.currentTarget.classList.toggle('open', srcOpen); e.currentTarget.setAttribute('aria-expanded', String(srcOpen)); } },
+        h('span', {}, srcText(m, r)), h('span', { class: 'box-chevron', 'aria-hidden': 'true' }, '›')),
         m.stale ? h('p', { class: 'warn-text small' }, m.stale) : null].filter(Boolean));
       // Тап по плитці вітру — розгорнути блок «Вітер» з кругом і прокрутити до нього
       const wt = big.querySelector('.now-tile.wind');

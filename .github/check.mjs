@@ -46,6 +46,20 @@ try {
   errors.push(`media.js: ${e.message}`);
 }
 
+// index.html наперед називає всі модулі запуску: забутий — запуск повільніший, зайвий — качається даремно
+{
+  const need = new Set();
+  const walk = (file) => {
+    if (need.has(file)) return;
+    need.add(file);
+    for (const [, dep] of read(`js/${file}`).matchAll(/^(?:import|export)\b[^;]*?from\s+'\.\/([\w-]+\.js)'/gm)) walk(dep);
+  };
+  walk('app.js');
+  const have = new Set([...read('index.html').matchAll(/rel="modulepreload" href="js\/([\w-]+\.js)"/g)].map((m) => m[1]));
+  for (const file of need) if (!have.has(file)) errors.push(`index.html: немає modulepreload для js/${file}`);
+  for (const file of have) if (!need.has(file)) errors.push(`index.html: зайвий modulepreload js/${file} — на старті не потрібен`);
+}
+
 for (const path of ['demo.json', 'manifest.webmanifest']) {
   try { JSON.parse(read(path)); } catch (e) { errors.push(`${path}: ${e.message}`); }
 }
